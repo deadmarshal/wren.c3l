@@ -1,0 +1,138 @@
+module wren;
+
+const VERSION_MAJOR = 0;
+const VERSION_MINOR = 4;
+const VERSION_PATCH = 0;
+
+const VERSION_STRING = "0.4.0";
+
+const VERSION_NUMBER = (VERSION_MAJOR * 1000000 + VERSION_MINOR * 1000 + VERSION_PATCH);
+
+struct Vm @cname("WrenVM")
+{
+	void* _opaque;
+}
+
+struct Handle @cname("WrenHandle")
+{
+	void* _opaque;
+}
+
+alias ReallocateFn = fn void*(void* memory, sz newSize, void* userData);
+alias ForeignMethodFn = fn void(Vm* vm);
+alias FinalizerFn = fn void(void* data);
+alias ResolveModuleFn = fn ZString(Vm* vm, ZString importer, ZString name);
+alias LoadModuleCompleteFn = fn void(Vm* vm, ZString name, LoadModuleResult result);
+
+struct LoadModuleResult
+{
+	ZString source;
+	LoadModuleCompleteFn onComplete;
+	void* userData;
+}
+
+alias LoadModuleFn = fn LoadModuleResult(Vm* vm, ZString name);
+
+alias BindForeignMethodFn = fn ForeignMethodFn(
+	Vm* vm,
+	ZString module_,
+	ZString className,
+	CBool isStatic,
+	ZString signature
+);
+
+alias WriteFn = fn void(Vm* vm, ZString text);
+
+constdef ErrorType : CInt
+{
+	COMPILE,
+	RUNTIME,
+	STACK_TRACE
+}
+
+alias ErrorFn = fn void(Vm* vm, ErrorType type, ZString module_, CInt line, ZString message);
+
+struct ForeignClassMethods
+{
+	ForeignMethodFn allocate;
+	FinalizerFn finalize;
+}
+
+alias BindForeignClassFn = fn ForeignClassMethods(Vm* vm, ZString module_, ZString className);
+
+struct Configuration
+{
+	ReallocateFn reallocateFn;
+	ResolveModuleFn resolveModuleFn;
+	LoadModuleFn loadModuleFn;
+	BindForeignMethodFn bindForeignMethodFn;
+	BindForeignClassFn bindForeignClassFn;
+	WriteFn writeFn;
+	ErrorFn errorFn;
+	sz initialHeapSize;
+	sz minHeapSize;
+	CInt heapGrowthPercent;
+	void* userData;
+}
+
+constdef InterpretResult : CInt
+{
+	SUCCESS,
+	COMPILE_ERROR,
+	RUNTIME_ERROR
+}
+
+constdef Type : CInt
+{
+	BOOL,
+	NUM,
+	FOREIGN,
+	LIST,
+	MAP,
+	NULL,
+	STRING,
+	UNKNOWN,
+}
+
+fn CInt getVersionNumber();
+fn void Configuration.init(&self);
+fn Vm* newVm(Configuration* configuration);
+fn void Vm.free(&self);
+fn void Vm.collectGarbage(&self);
+fn InterpretResult Vm.interpret(&self, ZString module_, ZString source);
+fn Handle* Vm.makeCallHandle(&self, ZString signature);
+fn InterpretResult Vm.call(&self, Handle* method);
+fn void Vm.releaseHandle(&self, Handle* handle);
+fn CInt Vm.getSlotCount(&self);
+fn void Vm.ensureSlots(&self, CInt numSlots);
+fn Type Vm.getSlotType(&self, CInt slot);
+fn CBool Vm.getSlotBool(&self, CInt slot);
+fn ZString Vm.getSlotBytes(&self, CInt slot, CInt* length);
+fn double Vm.getSlotDouble(&self, CInt slot);
+fn void* Vm.getSlotForeign(&self, CInt slot);
+fn ZString Vm.getSlotString(&self, CInt slot);
+fn Handle* Vm.getSlotHandle(&self, CInt slot);
+fn void Vm.setSlotBool(&self, CInt slot, CBool value);
+fn void Vm.setSlotBytes(&self, CInt slot, ZString bytes, sz length);
+fn void Vm.setSlotDouble(&self, CInt slot, double value);
+fn void Vm.setSlotNewForeign(&self, CInt slot, CInt classSlot, sz size);
+fn void Vm.setSlotNewList(&self, CInt slot);
+fn void Vm.setSlotNewMap(&self, CInt slot);
+fn void Vm.setSlotNull(&self, CInt slot);
+fn void Vm.setSlotString(&self, CInt slot, ZString text);
+fn void Vm.setSlotHandle(&self, CInt slot, Handle* handle);
+fn CInt Vm.getListCount(&self, CInt slot);
+fn void Vm.getListElement(&self, CInt listSlot, CInt index, CInt elementSlot);
+fn void Vm.setListElement(&self, CInt listSlot, CInt index, CInt elementSlot);
+fn void Vm.insertInList(&self, CInt listSlot, CInt index, CInt elementSlot);
+fn CInt Vm.getMapCount(&self, CInt slot);
+fn CBool Vm.getMapContainsKey(&self, CInt mapSlot, CInt keySlot);
+fn void Vm.getMapValue(&self, CInt mapSlot, CInt keySlot, CInt valueSlot);
+fn void Vm.setMapValue(&self, CInt mapSlot, CInt keySlot, CInt valueSlot);
+fn void Vm.removeMapValue(&self, CInt mapSlot, CInt keySlot, CInt removedValueSlot);
+fn void Vm.getVariable(&self, ZString module_, ZString name, CInt slot);
+fn CBool Vm.hasVariable(&self, ZString module_, ZString name);
+fn CBool Vm.hasModule(&self, ZString module_);
+fn void Vm.abortFiber(&self, CInt slot);
+fn void* Vm.getUserData(&self);
+fn void Vm.setUserData(&self, void* userData);
