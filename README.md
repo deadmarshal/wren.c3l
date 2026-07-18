@@ -1,3 +1,3 @@
 # wren.c3l
-[https://wren.io](Wren) C API bindings for C3.
+[Wren](https://wren.io) C API bindings for C3.
 
