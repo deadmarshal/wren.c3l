@@ -1,28 +1,28 @@
 module wren;
 
-const VERSION_MAJOR = 0;
-const VERSION_MINOR = 4;
-const VERSION_PATCH = 0;
+const CInt VERSION_MAJOR = 0;
+const CInt VERSION_MINOR = 4;
+const CInt VERSION_PATCH = 0;
 
-const VERSION_STRING = "0.4.0";
+const ZString VERSION_STRING = "0.4.0";
 
-const VERSION_NUMBER = (VERSION_MAJOR * 1000000 + VERSION_MINOR * 1000 + VERSION_PATCH);
+const CInt VERSION_NUMBER = (VERSION_MAJOR * 1000000 + VERSION_MINOR * 1000 + VERSION_PATCH);
 
-struct Vm @cname("WrenVM")
+struct WrenVm @cname("WrenWrenVM")
 {
 	void* _opaque;
 }
 
-struct Handle @cname("WrenHandle")
+struct WrenHandle @cname("WrenHandle")
 {
 	void* _opaque;
 }
 
 alias ReallocateFn = fn void*(void* memory, sz newSize, void* userData);
-alias ForeignMethodFn = fn void(Vm* vm);
+alias ForeignMethodFn = fn void(WrenVm* vm);
 alias FinalizerFn = fn void(void* data);
-alias ResolveModuleFn = fn ZString(Vm* vm, ZString importer, ZString name);
-alias LoadModuleCompleteFn = fn void(Vm* vm, ZString name, LoadModuleResult result);
+alias ResolveModuleFn = fn ZString(WrenVm* vm, ZString importer, ZString name);
+alias LoadModuleCompleteFn = fn void(WrenVm* vm, ZString name, LoadModuleResult result);
 
 struct LoadModuleResult
 {
@@ -31,17 +31,17 @@ struct LoadModuleResult
 	void* userData;
 }
 
-alias LoadModuleFn = fn LoadModuleResult(Vm* vm, ZString name);
+alias LoadModuleFn = fn LoadModuleResult(WrenVm* vm, ZString name);
 
 alias BindForeignMethodFn = fn ForeignMethodFn(
-	Vm* vm,
+	WrenVm* vm,
 	ZString module_,
 	ZString className,
 	CBool isStatic,
 	ZString signature
 );
 
-alias WriteFn = fn void(Vm* vm, ZString text);
+alias WriteFn = fn void(WrenVm* vm, ZString text);
 
 constdef ErrorType : CInt
 {
@@ -50,7 +50,7 @@ constdef ErrorType : CInt
 	STACK_TRACE
 }
 
-alias ErrorFn = fn void(Vm* vm, ErrorType type, ZString module_, CInt line, ZString message);
+alias ErrorFn = fn void(WrenVm* vm, ErrorType type, ZString module_, CInt line, ZString message);
 
 struct ForeignClassMethods
 {
@@ -58,7 +58,7 @@ struct ForeignClassMethods
 	FinalizerFn finalize;
 }
 
-alias BindForeignClassFn = fn ForeignClassMethods(Vm* vm, ZString module_, ZString className);
+alias BindForeignClassFn = fn ForeignClassMethods(WrenVm* vm, ZString module_, ZString className);
 
 struct Configuration
 {
@@ -96,43 +96,43 @@ constdef Type : CInt
 
 fn CInt getVersionNumber();
 fn void Configuration.init(&self);
-fn Vm* newVm(Configuration* configuration);
-fn void Vm.free(&self);
-fn void Vm.collectGarbage(&self);
-fn InterpretResult Vm.interpret(&self, ZString module_, ZString source);
-fn Handle* Vm.makeCallHandle(&self, ZString signature);
-fn InterpretResult Vm.call(&self, Handle* method);
-fn void Vm.releaseHandle(&self, Handle* handle);
-fn CInt Vm.getSlotCount(&self);
-fn void Vm.ensureSlots(&self, CInt numSlots);
-fn Type Vm.getSlotType(&self, CInt slot);
-fn CBool Vm.getSlotBool(&self, CInt slot);
-fn ZString Vm.getSlotBytes(&self, CInt slot, CInt* length);
-fn double Vm.getSlotDouble(&self, CInt slot);
-fn void* Vm.getSlotForeign(&self, CInt slot);
-fn ZString Vm.getSlotString(&self, CInt slot);
-fn Handle* Vm.getSlotHandle(&self, CInt slot);
-fn void Vm.setSlotBool(&self, CInt slot, CBool value);
-fn void Vm.setSlotBytes(&self, CInt slot, ZString bytes, sz length);
-fn void Vm.setSlotDouble(&self, CInt slot, double value);
-fn void Vm.setSlotNewForeign(&self, CInt slot, CInt classSlot, sz size);
-fn void Vm.setSlotNewList(&self, CInt slot);
-fn void Vm.setSlotNewMap(&self, CInt slot);
-fn void Vm.setSlotNull(&self, CInt slot);
-fn void Vm.setSlotString(&self, CInt slot, ZString text);
-fn void Vm.setSlotHandle(&self, CInt slot, Handle* handle);
-fn CInt Vm.getListCount(&self, CInt slot);
-fn void Vm.getListElement(&self, CInt listSlot, CInt index, CInt elementSlot);
-fn void Vm.setListElement(&self, CInt listSlot, CInt index, CInt elementSlot);
-fn void Vm.insertInList(&self, CInt listSlot, CInt index, CInt elementSlot);
-fn CInt Vm.getMapCount(&self, CInt slot);
-fn CBool Vm.getMapContainsKey(&self, CInt mapSlot, CInt keySlot);
-fn void Vm.getMapValue(&self, CInt mapSlot, CInt keySlot, CInt valueSlot);
-fn void Vm.setMapValue(&self, CInt mapSlot, CInt keySlot, CInt valueSlot);
-fn void Vm.removeMapValue(&self, CInt mapSlot, CInt keySlot, CInt removedValueSlot);
-fn void Vm.getVariable(&self, ZString module_, ZString name, CInt slot);
-fn CBool Vm.hasVariable(&self, ZString module_, ZString name);
-fn CBool Vm.hasModule(&self, ZString module_);
-fn void Vm.abortFiber(&self, CInt slot);
-fn void* Vm.getUserData(&self);
-fn void Vm.setUserData(&self, void* userData);
+fn WrenVm* newWrenVM(Configuration* configuration);
+fn void WrenVm.free(&self);
+fn void WrenVm.collectGarbage(&self);
+fn InterpretResult WrenVm.interpret(&self, ZString module_, ZString source);
+fn WrenHandle* WrenVm.makeCallHandle(&self, ZString signature);
+fn InterpretResult WrenVm.call(&self, WrenHandle* method);
+fn void WrenVm.releaseHandle(&self, WrenHandle* handle);
+fn CInt WrenVm.getSlotCount(&self);
+fn void WrenVm.ensureSlots(&self, CInt numSlots);
+fn Type WrenVm.getSlotType(&self, CInt slot);
+fn CBool WrenVm.getSlotBool(&self, CInt slot);
+fn ZString WrenVm.getSlotBytes(&self, CInt slot, CInt* length);
+fn double WrenVm.getSlotDouble(&self, CInt slot);
+fn void* WrenVm.getSlotForeign(&self, CInt slot);
+fn ZString WrenVm.getSlotString(&self, CInt slot);
+fn WrenHandle* WrenVm.getSlotHandle(&self, CInt slot);
+fn void WrenVm.setSlotBool(&self, CInt slot, CBool value);
+fn void WrenVm.setSlotBytes(&self, CInt slot, ZString bytes, sz length);
+fn void WrenVm.setSlotDouble(&self, CInt slot, double value);
+fn void WrenVm.setSlotNewForeign(&self, CInt slot, CInt classSlot, sz size);
+fn void WrenVm.setSlotNewList(&self, CInt slot);
+fn void WrenVm.setSlotNewMap(&self, CInt slot);
+fn void WrenVm.setSlotNull(&self, CInt slot);
+fn void WrenVm.setSlotString(&self, CInt slot, ZString text);
+fn void WrenVm.setSlotHandle(&self, CInt slot, WrenHandle* handle);
+fn CInt WrenVm.getListCount(&self, CInt slot);
+fn void WrenVm.getListElement(&self, CInt listSlot, CInt index, CInt elementSlot);
+fn void WrenVm.setListElement(&self, CInt listSlot, CInt index, CInt elementSlot);
+fn void WrenVm.insertInList(&self, CInt listSlot, CInt index, CInt elementSlot);
+fn CInt WrenVm.getMapCount(&self, CInt slot);
+fn CBool WrenVm.getMapContainsKey(&self, CInt mapSlot, CInt keySlot);
+fn void WrenVm.getMapValue(&self, CInt mapSlot, CInt keySlot, CInt valueSlot);
+fn void WrenVm.setMapValue(&self, CInt mapSlot, CInt keySlot, CInt valueSlot);
+fn void WrenVm.removeMapValue(&self, CInt mapSlot, CInt keySlot, CInt removedValueSlot);
+fn void WrenVm.getVariable(&self, ZString module_, ZString name, CInt slot);
+fn CBool WrenVm.hasVariable(&self, ZString module_, ZString name);
+fn CBool WrenVm.hasModule(&self, ZString module_);
+fn void WrenVm.abortFiber(&self, CInt slot);
+fn void* WrenVm.getUserData(&self);
+fn void WrenVm.setUserData(&self, void* userData);
